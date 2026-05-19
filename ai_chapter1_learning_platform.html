@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Introduction to AI — Interactive Learning Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0e1a;
+  --bg2: #0f1422;
+  --bg3: #151929;
+  --card: #1a1f30;
+  --card2: #1e2438;
+  --border: rgba(99,120,255,0.18);
+  --border2: rgba(99,120,255,0.35);
+  --accent: #6378ff;
+  --accent2: #a78bfa;
+  --accent3: #34d399;
+  --accent4: #f59e0b;
+  --accent5: #f472b6;
+  --text: #e8eaf6;
+  --text2: #9ba3c4;
+  --text3: #6b7299;
+  --neon: rgba(99,120,255,0.15);
+  --success: #34d399;
+  --danger: #f87171;
+  --warning: #f59e0b;
+  --radius: 12px;
+  --radius2: 18px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'IBM Plex Sans Arabic', 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+/* Animated background */
+.bg-particles {
+  position: fixed; top:0; left:0; width:100%; height:100%;
+  pointer-events: none; z-index:0; overflow:hidden;
+}
+.bg-particles span {
+  position:absolute; width:2px; height:2px; background:var(--accent);
+  border-radius:50%; opacity:0;
+  animation: float var(--dur, 8s) var(--delay,0s) infinite ease-in-out;
+}
+@keyframes float {
+  0%,100%{opacity:0;transform:translateY(0) scale(1)}
+  20%{opacity:0.6}
+  80%{opacity:0.3}
+  50%{transform:translateY(-80px) scale(1.5)}
+}
+/* Layout */
+.app { position:relative; z-index:1; }
+/* Header */
+.header {
+  background: linear-gradient(135deg, #0a0e1a 0%, #0d1226 50%, #0a1020 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 2rem;
+  display: flex; align-items:center; justify-content:space-between;
+  position: sticky; top:0; z-index: 100;
+  backdrop-filter: blur(20px);
+}
+.logo { font-family:'Syne',sans-serif; font-size:1.2rem; font-weight:800; }
+.logo span { color:var(--accent); }
+.header-controls { display:flex; gap:0.75rem; align-items:center; }
+.btn {
+  padding: 0.45rem 1.1rem; border-radius:8px; border:1px solid var(--border2);
+  background:transparent; color:var(--text); cursor:pointer; font-size:0.85rem;
+  transition:all 0.2s; font-family:inherit;
+}
+.btn:hover { background:var(--neon); border-color:var(--accent); color:#fff; }
+.btn.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+/* Progress bar */
+.progress-bar-outer {
+  height:3px; background:var(--bg3); position:sticky; top:64px; z-index:99;
+}
+.progress-bar-inner {
+  height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2));
+  transition:width 0.3s; width:0%;
+}
+/* Stats strip */
+.stats-strip {
+  display:flex; gap:1rem; padding:0.75rem 2rem; background:var(--bg2);
+  border-bottom:1px solid var(--border); overflow-x:auto;
+  scrollbar-width:none;
+}
+.stat-item {
+  display:flex; align-items:center; gap:0.5rem; white-space:nowrap;
+  font-size:0.8rem; color:var(--text2);
+}
+.stat-badge {
+  background:var(--neon); border:1px solid var(--border);
+  padding:0.15rem 0.6rem; border-radius:20px; color:var(--accent);
+  font-size:0.75rem; font-weight:600;
+}
+/* Main layout */
+.main-layout {
+  display:grid; grid-template-columns:1fr 1fr; gap:0; min-height:calc(100vh - 110px);
+}
+.panel-left, .panel-right {
+  height:calc(100vh - 110px); overflow-y:auto; position:sticky; top:110px;
+  scrollbar-width:thin; scrollbar-color:var(--border) transparent;
+}
+.panel-left { border-right:1px solid var(--border); }
+/* Cards */
+.section-card {
+  margin:1rem; border-radius:var(--radius2); border:1px solid var(--border);
+  background:var(--card); overflow:hidden;
+  transition:border-color 0.3s; cursor:default;
+  animation: slideIn 0.5s ease both;
+}
+.section-card:hover { border-color:var(--border2); }
+.section-card.active-card { border-color:var(--accent); box-shadow:0 0 20px rgba(99,120,255,0.15); }
+@keyframes slideIn {
+  from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)}
+}
+.card-header {
+  padding:1rem 1.25rem 0.75rem;
+  border-bottom:1px solid var(--border);
+  display:flex; align-items:center; gap:0.75rem;
+}
+.section-num {
+  width:28px; height:28px; border-radius:50%; background:var(--accent);
+  display:flex; align-items:center; justify-content:center;
+  font-size:0.75rem; font-weight:700; flex-shrink:0; color:#fff;
+}
+.card-title { font-family:'Syne',sans-serif; font-size:0.9rem; font-weight:700; color:var(--text); }
+.card-body { padding:1.25rem; }
+.en-text {
+  font-size:0.92rem; line-height:1.75; color:var(--text);
+  font-family:'IBM Plex Sans Arabic', sans-serif;
+}
+.highlight-term {
+  color:var(--accent2); font-weight:600;
+  border-bottom:1px dashed var(--accent2); cursor:help;
+  position:relative;
+}
+.highlight-term:hover::after {
+  content:attr(data-def); position:absolute; bottom:100%; left:0;
+  background:var(--card2); border:1px solid var(--border2); padding:0.5rem 0.75rem;
+  border-radius:8px; font-size:0.78rem; width:220px; color:var(--text2);
+  z-index:50; pointer-events:none; line-height:1.5; white-space:normal;
+}
+.highlight-key { color:var(--accent3); font-weight:600; }
+.highlight-name { color:var(--accent4); font-weight:600; }
+.highlight-date { color:var(--accent5); font-weight:600; }
+.speak-btn {
+  background:none; border:none; cursor:pointer; padding:0.2rem 0.5rem;
+  color:var(--accent); font-size:0.8rem; border-radius:6px; transition:all 0.2s;
+  vertical-align:middle;
+}
+.speak-btn:hover { background:var(--neon); }
+/* Right panel */
+.arabic-card {
+  margin:1rem; border-radius:var(--radius2); border:1px solid rgba(167,139,250,0.2);
+  background:linear-gradient(135deg,#1a1f30,#1e1830); overflow:hidden;
+  animation:slideIn 0.5s ease both;
+  direction:rtl; text-align:right;
+}
+.arabic-card.active-card { border-color:var(--accent2); box-shadow:0 0 20px rgba(167,139,250,0.15); }
+.arabic-header {
+  padding:1rem 1.25rem 0.75rem; border-bottom:1px solid rgba(167,139,250,0.2);
+  display:flex; align-items:center; gap:0.75rem; justify-content:flex-end;
+}
+.arabic-title { font-family:'IBM Plex Sans Arabic',sans-serif; font-size:0.9rem; font-weight:600; color:var(--accent2); }
+.arabic-body { padding:1.25rem; }
+.ar-translation {
+  font-size:1rem; line-height:2; color:var(--text); margin-bottom:1rem;
+  font-weight:400;
+}
+.ar-section { margin-bottom:1rem; }
+.ar-section-title {
+  font-size:0.78rem; font-weight:600; color:var(--accent); margin-bottom:0.4rem;
+  text-transform:uppercase; letter-spacing:0.05em; direction:ltr; text-align:left;
+}
+.ar-content { font-size:0.88rem; line-height:1.8; color:var(--text2); }
+.vocab-chip {
+  display:inline-flex; align-items:center; gap:0.4rem;
+  background:rgba(99,120,255,0.1); border:1px solid var(--border);
+  padding:0.25rem 0.65rem; border-radius:20px; font-size:0.78rem; margin:0.25rem;
+  cursor:default; transition:all 0.2s;
+}
+.vocab-chip:hover { background:rgba(99,120,255,0.25); border-color:var(--accent); }
+.vocab-en { color:var(--accent); font-weight:600; }
+.vocab-ar { color:var(--text2); }
+/* Section divider */
+.sec-divider {
+  display:flex; align-items:center; gap:1rem; padding:0.5rem 1.5rem;
+  margin:0.5rem 1rem;
+}
+.sec-divider hr { flex:1; border:none; border-top:1px solid var(--border); }
+.sec-label {
+  font-family:'Syne',sans-serif; font-size:0.7rem; font-weight:700;
+  color:var(--accent); letter-spacing:0.15em; white-space:nowrap;
+  text-transform:uppercase;
+}
+/* Story section */
+.story-section {
+  margin:1rem; padding:0; border-radius:var(--radius2); overflow:hidden;
+  background:linear-gradient(135deg,#0f1e2e,#1a1020);
+  border:1px solid rgba(52,211,153,0.2);
+}
+.story-header {
+  padding:1rem 1.25rem; background:rgba(52,211,153,0.08);
+  border-bottom:1px solid rgba(52,211,153,0.2);
+  display:flex; align-items:center; gap:0.75rem;
+}
+.story-icon { font-size:1.4rem; }
+.story-title { font-family:'Syne',sans-serif; font-size:1rem; font-weight:700; color:var(--accent3); }
+.story-body { padding:1.5rem; }
+.story-text { font-size:0.92rem; line-height:1.85; color:var(--text2); }
+.story-highlight { color:var(--accent3); font-weight:600; }
+.story-word { color:var(--accent2); font-weight:600; font-style:italic; }
+/* Quiz section */
+.quiz-section {
+  margin:1rem; border-radius:var(--radius2); overflow:hidden;
+  border:1px solid rgba(245,158,11,0.2); background:var(--card);
+}
+.quiz-header {
+  padding:1rem 1.25rem; background:rgba(245,158,11,0.08);
+  border-bottom:1px solid rgba(245,158,11,0.2);
+  display:flex; align-items:center; justify-content:space-between; gap:1rem;
+}
+.quiz-title { font-family:'Syne',sans-serif; font-size:1rem; font-weight:700; color:var(--accent4); }
+.quiz-meta { display:flex; gap:1rem; align-items:center; }
+.xp-badge {
+  background:rgba(245,158,11,0.15); border:1px solid rgba(245,158,11,0.3);
+  padding:0.2rem 0.7rem; border-radius:20px; font-size:0.75rem; font-weight:700;
+  color:var(--accent4);
+}
+.timer-display {
+  font-family:'Fira Code',monospace; font-size:0.9rem; color:var(--accent4);
+  background:rgba(245,158,11,0.1); padding:0.2rem 0.6rem; border-radius:6px;
+}
+.quiz-body { padding:1.25rem; }
+.q-progress { margin-bottom:1.25rem; }
+.q-progress-bar {
+  height:4px; background:var(--bg3); border-radius:2px; overflow:hidden; margin-top:0.4rem;
+}
+.q-progress-fill {
+  height:100%; background:linear-gradient(90deg,var(--accent4),var(--accent2));
+  transition:width 0.4s; border-radius:2px;
+}
+.question-text {
+  font-size:0.95rem; line-height:1.6; color:var(--text); margin-bottom:1rem; font-weight:500;
+}
+.question-type-badge {
+  display:inline-block; padding:0.15rem 0.6rem; border-radius:4px;
+  font-size:0.7rem; font-weight:700; margin-bottom:0.75rem;
+  text-transform:uppercase; letter-spacing:0.08em;
+}
+.options-grid { display:grid; gap:0.6rem; margin-bottom:1rem; }
+.opt-btn {
+  padding:0.75rem 1rem; border-radius:10px; border:1px solid var(--border);
+  background:var(--card2); color:var(--text); cursor:pointer; font-size:0.875rem;
+  text-align:left; transition:all 0.2s; display:flex; align-items:center; gap:0.75rem;
+  font-family:inherit; line-height:1.4;
+}
+.opt-btn:hover:not(:disabled) { border-color:var(--accent); background:var(--neon); }
+.opt-btn.correct { background:rgba(52,211,153,0.15); border-color:var(--success); color:var(--success); }
+.opt-btn.wrong { background:rgba(248,113,113,0.15); border-color:var(--danger); color:var(--danger); }
+.opt-btn.selected:not(.correct):not(.wrong) { border-color:var(--accent); background:var(--neon); }
+.opt-letter {
+  width:24px; height:24px; border-radius:50%; border:1px solid currentColor;
+  display:flex; align-items:center; justify-content:center; font-size:0.75rem;
+  font-weight:700; flex-shrink:0;
+}
+.feedback-box {
+  padding:0.85rem 1rem; border-radius:10px; font-size:0.85rem; line-height:1.5;
+  margin-top:0.75rem; display:none;
+}
+.feedback-box.show { display:block; animation:fadeIn 0.3s ease; }
+.feedback-box.correct { background:rgba(52,211,153,0.1); border:1px solid rgba(52,211,153,0.3); color:var(--success); }
+.feedback-box.wrong { background:rgba(248,113,113,0.1); border:1px solid rgba(248,113,113,0.3); color:var(--danger); }
+@keyframes fadeIn { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:translateY(0)} }
+.quiz-nav { display:flex; justify-content:space-between; align-items:center; margin-top:1rem; }
+.nav-btn {
+  padding:0.5rem 1.25rem; border-radius:8px; border:1px solid var(--border2);
+  background:transparent; color:var(--text); cursor:pointer; font-size:0.85rem;
+  transition:all 0.2s; font-family:inherit;
+}
+.nav-btn:hover { background:var(--neon); border-color:var(--accent); }
+.nav-btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+/* Score board */
+.score-summary {
+  text-align:center; padding:2rem; display:none;
+}
+.score-summary.show { display:block; animation:fadeIn 0.5s ease; }
+.score-circle {
+  width:100px; height:100px; border-radius:50%;
+  border:3px solid var(--accent4); margin:0 auto 1rem;
+  display:flex; align-items:center; justify-content:center;
+  flex-direction:column;
+}
+.score-num { font-family:'Syne',sans-serif; font-size:1.8rem; font-weight:800; color:var(--accent4); }
+.score-label { font-size:0.75rem; color:var(--text3); }
+.level-badge {
+  display:inline-block; padding:0.4rem 1.2rem; border-radius:20px; font-weight:700;
+  font-size:0.9rem; margin:0.5rem 0;
+}
+/* Gamification */
+.gamification-bar {
+  position:fixed; bottom:0; left:0; right:0; z-index:200;
+  background:var(--bg2); border-top:1px solid var(--border);
+  padding:0.6rem 2rem; display:flex; align-items:center; gap:1.5rem;
+}
+.game-stat { display:flex; align-items:center; gap:0.5rem; font-size:0.8rem; color:var(--text2); }
+.game-stat strong { color:var(--text); font-size:0.9rem; }
+.xp-bar-outer { flex:1; height:6px; background:var(--bg3); border-radius:3px; overflow:hidden; }
+.xp-bar-inner {
+  height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2));
+  transition:width 0.5s; border-radius:3px;
+}
+.achievement {
+  position:fixed; top:80px; right:1rem; z-index:300;
+  background:var(--card2); border:1px solid var(--accent3);
+  padding:0.75rem 1.25rem; border-radius:12px;
+  font-size:0.85rem; color:var(--accent3);
+  transform:translateX(120%); transition:transform 0.4s;
+  box-shadow:0 4px 20px rgba(52,211,153,0.2);
+}
+.achievement.show { transform:translateX(0); }
+/* Responsive */
+@media(max-width:768px) {
+  .main-layout { grid-template-columns:1fr; }
+  .panel-left,.panel-right { height:auto; position:relative; top:auto; }
+  .panel-left { border-right:none; border-bottom:1px solid var(--border); }
+  .gamification-bar { gap:0.75rem; padding:0.5rem 1rem; flex-wrap:wrap; }
+}
+/* Timeline */
+.timeline { padding:0.5rem 0; }
+.tl-item { display:flex; gap:1rem; padding:0.6rem 0; border-left:2px solid var(--border); margin-left:0.75rem; padding-left:1.25rem; position:relative; }
+.tl-item::before { content:''; position:absolute; left:-6px; top:50%; transform:translateY(-50%); width:10px; height:10px; border-radius:50%; background:var(--accent); }
+.tl-date { color:var(--accent5); font-weight:600; font-size:0.8rem; min-width:50px; }
+.tl-text { font-size:0.85rem; color:var(--text2); line-height:1.5; }
+/* Table styles */
+.ai-table { width:100%; border-collapse:collapse; font-size:0.82rem; margin-top:0.5rem; }
+.ai-table th { background:rgba(99,120,255,0.1); color:var(--accent); padding:0.6rem 0.75rem; text-align:left; border:1px solid var(--border); font-weight:600; }
+.ai-table td { padding:0.55rem 0.75rem; border:1px solid var(--border); color:var(--text2); vertical-align:top; line-height:1.5; }
+.ai-table tr:hover td { background:rgba(99,120,255,0.05); }
+/* Tabs */
+.tabs { display:flex; gap:0; border-bottom:1px solid var(--border); margin-bottom:1rem; }
+.tab-btn { padding:0.5rem 1rem; background:none; border:none; cursor:pointer; font-size:0.82rem; color:var(--text3); font-family:inherit; border-bottom:2px solid transparent; transition:all 0.2s; }
+.tab-btn.active { color:var(--accent); border-bottom-color:var(--accent); }
+.tab-pane { display:none; }
+.tab-pane.active { display:block; animation:fadeIn 0.3s ease; }
+/* Word tooltip */
+.word-hover {
+  cursor:pointer; border-bottom:1px dashed var(--text3); position:relative;
+  transition:border-color 0.2s;
+}
+.word-hover:hover { border-color:var(--accent); }
+.word-hover:hover::after {
+  content:attr(data-ipa) ' — ' attr(data-ar);
+  position:absolute; bottom:calc(100% + 4px); left:50%; transform:translateX(-50%);
+  background:var(--card2); border:1px solid var(--border2); padding:0.4rem 0.7rem;
+  border-radius:8px; font-size:0.75rem; white-space:nowrap; z-index:50;
+  color:var(--text2); pointer-events:none;
+  box-shadow:0 4px 12px rgba(0,0,0,0.4);
+}
+.mb-1 { margin-bottom:0.5rem; }
+.mb-2 { margin-bottom:1rem; }
+.flex-row { display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center; }
+</style>
+</head>
+<body>
+
+<!-- Background Particles -->
+<div class="bg-particles" id="particles"></div>
+
+<!-- Achievement notification -->
+<div class="achievement" id="achievement">🏆 Achievement unlocked!</div>
+
+<!-- Header -->
+<header class="header">
+  <div class="logo">AI<span>Learn</span> — Chapter 1</div>
+  <div class="header-controls">
+    <span id="streak-display" style="font-size:0.8rem;color:var(--accent4);">🔥 0 streak</span>
+    <button class="btn" onclick="toggleDark()" id="theme-btn">☀️ Light</button>
+    <button class="btn" onclick="scrollToQuiz()">🎮 Quiz</button>
+  </div>
+</header>
+
+<div class="progress-bar-outer"><div class="progress-bar-inner" id="readProgress"></div></div>
+
+<!-- Stats strip -->
+<div class="stats-strip">
+  <div class="stat-item">📖 Chapter 1 <span class="stat-badge">68 slides</span></div>
+  <div class="stat-item">🧠 Key Terms <span class="stat-badge" id="terms-count">24</span></div>
+  <div class="stat-item">⭐ XP <span class="stat-badge" id="xp-count">0</span></div>
+  <div class="stat-item">✅ Words Learned <span class="stat-badge" id="words-learned">0</span></div>
+  <div class="stat-item">📊 Level <span class="stat-badge" id="level-display">Beginner</span></div>
+</div>
+
+<!-- Main split layout -->
+<div class="main-layout">
+
+  <!-- LEFT PANEL: English original -->
+  <div class="panel-left" id="panel-left">
+
+    <!-- Section 01: Definitions -->
+    <div class="sec-divider"><hr><span class="sec-label">01 · Definitions</span><hr></div>
+
+    <div class="section-card" data-section="0" onclick="syncSection(0)">
+      <div class="card-header">
+        <div class="section-num">1</div>
+        <span class="card-title">Natural Intelligence</span>
+        <button class="speak-btn" onclick="speak(event,'natural-intel')">🔊</button>
+      </div>
+      <div class="card-body">
+        <p class="en-text" id="natural-intel">
+          "<span class="highlight-term" data-def="Cognitive = related to mental processes like thinking, learning, and memory">Natural intelligence</span> refers to the <span class="word-hover" data-ipa="/ˈɪnneɪt/" data-ar="فطرية / طبيعية">innate</span>
+          <span class="highlight-term" data-def="Cognitive abilities = the mental skills used to think, learn, and solve problems">cognitive abilities</span> of living beings, especially
+          humans, involving <span class="word-hover" data-ipa="/ˈriːz(ə)nɪŋ/" data-ar="التفكير المنطقي">reasoning</span>,
+          <span class="word-hover" data-ipa="/ˈlɜːnɪŋ/" data-ar="التعلم">learning</span>,
+          <span class="word-hover" data-ipa="/ˌædæpˈteɪʃ(ə)n/" data-ar="التكيف">adaptation</span>, and
+          <span class="word-hover" data-ipa="/ˈprɒbləm ˈsɒlvɪŋ/" data-ar="حل المشكلات">problem-solving</span> through
+          <span class="highlight-term" data-def="Biological processes = physical/chemical processes in living organisms, including the brain">biological processes</span> like the brain."
+        </p>
+      </div>
+    </div>
+
+    <div class="section-card" data-section="1" onclick="syncSection(1)">
+      <div class="card-header">
+        <div class="section-num">2</div>
+        <span class="card-title">What is Artificial Intelligence?</span>
+        <button class="speak-btn" onclick="speak(event,'ai-def1')">🔊</button>
+      </div>
+      <div class="card-body">
+        <p class="en-text" id="ai-def1">
+          "<span class="highlight-term" data-def="Artificial = made by humans, not nature">Artificial Intelligence</span> is
+          <span class="highlight-key">Machines</span>
+          <span class="word-hover" data-ipa="/ˌsɪmjʊˈleɪtɪŋ/" data-ar="محاكاة">simulating</span>
+          human intelligence."
+        </p>
+      </div>
+    </div>
+
+    <div class="section-card" data-section="2" onclick="syncSection(2)">
+      <div class="card-header">
+        <div class="section-num">3</div>
+        <span class="card-title">Cédric Villani's Definition</span>
+        <button class="speak-btn" onclick="speak(event,'villani-def')">🔊</button>
+      </div>
+      <div class="card-body">
+        <p class="en-text" id="villani-def" style="margin-bottom:1rem;">
+          "Artificial intelligence is any <span class="highlight-term" data-def="Computer technology = software and algorithms running on machines (computers, servers)">computer technology</span>
+          that enables the <span class="word-hover" data-ipa="/ˈsɒlvɪŋ/" data-ar="حل">solving</span> of
+          <span class="highlight-key">complex problems</span> that were thought to be
+          <span class="word-hover" data-ipa="/rɪˈzɜːvd/" data-ar="محجوزة / مخصصة لـ">reserved</span> for
+          <span class="word-hover" data-ipa="/hjuːmən ˌɪntɛlɪˈdʒɛns/" data-ar="الذكاء البشري">human intelligence</span>."
+          <br><small style="color:var(--text3);">— Cédric Villani</small>
+        </p>
+        <div style="background:var(--bg3);padding:0.85rem;border-radius:10px;font-size:0.83rem;line-height:1.7;">
+          <div style="margin-bottom:0.5rem;"><span class="highlight-term" data-def="Software and algorithms run on machines (computers, servers)">□ Computer technology</span>: Software and algorithms run on machines (computers, servers).</div>
+          <div style="margin-bottom:0.5rem;"><span class="highlight-key">□ Solving problems</span>: Accomplishing specific tasks, like analyzing data or predicting outcomes.</div>
+          <div style="margin-bottom:0.5rem;"><span class="highlight-name">□ Complex problems</span>: Challenging issues requiring analysis, creativity, or adaptation (e.g., medical diagnosis).</div>
+          <div><span class="highlight-term" data-def="Abilities traditionally human: reasoning, learning, deciding">□ Reserved for human intelligence</span>: Abilities traditionally human, like reasoning, learning, or deciding.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 02: Historical -->
+    <div class="sec-divider"><hr><span class="sec-label">02 · Historical Timeline</span><hr></div>
+
+    <div class="section-card" data-section="3" onclick="syncSection(3)">
+      <div class="card-header">
+        <div class="section-num">4</div>
+        <span class="card-title">History of AI (1940s–2019)</span>
+        <button class="speak-btn" onclick="speak(event,'history-text')">🔊</button>
+      </div>
+      <div class="card-body">
+        <div class="timeline" id="history-text">
+          <div class="tl-item"><span class="tl-date">1940–50</span><span class="tl-text">🧠 <span class="highlight-name">Alan Turing</span>: "Can machines think?" Creation of the <span class="highlight-term" data-def="A test to determine if a machine can exhibit intelligent behaviour indistinguishable from a human">Turing Test</span> (1950).</span></div>
+          <div class="tl-item"><span class="tl-date">1956</span><span class="tl-text">💡 The term "<span class="highlight-key">Artificial Intelligence</span>" is coined.</span></div>
+          <div class="tl-item"><span class="tl-date">1960–70</span><span class="tl-text">💻 First <span class="highlight-term" data-def="AI that uses logical rules and symbols to reason — like ELIZA, SHRDLU">symbolic AI</span> programs (ELIZA, SHRDLU). AI reasons like a human using logical rules.</span></div>
+          <div class="tl-item"><span class="tl-date">1970–80</span><span class="tl-text">🤖 <span class="highlight-name">Shakey the Robot</span>, developed by Stanford, becomes the first mobile robot capable of reasoning about its own actions.</span></div>
+          <div class="tl-item"><span class="tl-date">1980s</span><span class="tl-text">🧠 Emergence of <span class="highlight-term" data-def="Neural networks = computational models inspired by the human brain">neural networks</span> and the concept of <span class="highlight-key">machine learning</span>.</span></div>
+          <div class="tl-item"><span class="tl-date">1990s</span><span class="tl-text">♟️ <span class="highlight-name">Deep Blue</span>, the IBM supercomputer, defeats world champion <span class="highlight-name">Garry Kasparov</span> at chess.</span></div>
+          <div class="tl-item"><span class="tl-date">2000s</span><span class="tl-text">🌐 Explosion of digital data and the Internet: AI becomes more powerful.</span></div>
+          <div class="tl-item"><span class="tl-date">2010s</span><span class="tl-text">🚀 Success of <span class="highlight-key">Deep Learning</span> (vision, speech recognition, translation).</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card" data-section="4" onclick="syncSection(4)">
+      <div class="card-header">
+        <div class="section-num">5</div>
+        <span class="card-title">Recent Evolution (2020–2026)</span>
+        <button class="speak-btn" onclick="speak(event,'recent-history')">🔊</button>
+      </div>
+      <div class="card-body">
+        <div class="timeline" id="recent-history">
+          <div class="tl-item"><span class="tl-date highlight-date">2015</span><span class="tl-text">🏁 AI defeats humans: <span class="highlight-name">AlphaGo</span>.</span></div>
+          <div class="tl-item"><span class="tl-date highlight-date">2018</span><span class="tl-text">🧬 <span class="highlight-name">AlphaFold</span>, helps solve a major scientific challenge regarding <span class="highlight-term" data-def="Protein structure = the 3D arrangement of atoms in a protein molecule, crucial for medicine">protein structure</span>. DeepMind.</span></div>
+          <div class="tl-item"><span class="tl-date highlight-date">2020</span><span class="tl-text">✍️ <span class="highlight-name">OpenAI</span> develops <span class="highlight-key">GPT-3</span>, a new language model that generates text and computer code.</span></div>
+          <div class="tl-item"><span class="tl-date highlight-date">2021</span><span class="tl-text">🎨 OpenAI launches <span class="highlight-key">DALL-E</span>, a program capable of generating images from text descriptions.</span></div>
+          <div class="tl-item"><span class="tl-date highlight-date">2022</span><span class="tl-text">➗ Google's <span class="highlight-name">Minerva</span> solves complex mathematical and scientific problems. 💬 <span class="highlight-key">ChatGPT</span> is released to the general public.</span></div>
+          <div class="tl-item"><span class="tl-date highlight-date">2023</span><span class="tl-text">🎨 Launch of <span class="highlight-key">GPT-4</span>, marking the explosion of <span class="highlight-term" data-def="Multimodal AI = AI that can process multiple types of input: text, images, audio, video">multimodal AI</span>.</span></div>
+          <div class="tl-item"><span class="tl-date highlight-date">2024</span><span class="tl-text">🎥 Emergence of photorealistic generative video models like <span class="highlight-name">Sora</span>, <span class="highlight-name">Veo</span>, and <span class="highlight-name">Runway Gen-3</span>.</span></div>
+          <div class="tl-item"><span class="tl-date highlight-date">2025</span><span class="tl-text">🤖 Shift to <span class="highlight-key">Agentic AI</span>, where autonomous agents perform complex tasks and integrate real-time voice and vision.</span></div>
+          <div class="tl-item"><span class="tl-date highlight-date">2026</span><span class="tl-text">⚖️ Global adoption of AI regulation (<span class="highlight-term" data-def="EU AI Act = European Union legislation regulating AI systems by risk level">EU AI Act</span>) and the rise of <span class="highlight-term" data-def="Edge AI = AI processing done locally on devices, not in cloud servers">Edge AI</span> for private, local processing.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 03: AI Types -->
+    <div class="sec-divider"><hr><span class="sec-label">03 · Types of AI</span><hr></div>
+
+    <div class="section-card" data-section="5" onclick="syncSection(5)">
+      <div class="card-header">
+        <div class="section-num">6</div>
+        <span class="card-title">Narrow AI</span>
+        <button class="speak-btn" onclick="speak(event,'narrow-ai')">🔊</button>
+      </div>
+      <div class="card-body">
+        <div id="narrow-ai" class="en-text">
+          <p class="mb-2">This is the AI we use today. It is <span class="highlight-key">designed and trained</span> to perform a <span class="highlight-term" data-def="Specific task = one particular job it was programmed for, nothing else">specific task</span> (e.g., facial recognition, language translation, or playing chess).</p>
+          <p class="mb-2">It operates under a <span class="word-hover" data-ipa="/ˈlɪmɪtɪd/" data-ar="محدود">limited</span> set of <span class="word-hover" data-ipa="/kənˈstreɪnts/" data-ar="قيود / حدود">constraints</span> and cannot perform tasks outside its <span class="highlight-term" data-def="Specialized area = the specific domain it was trained for">specialized area</span>.</p>
+          <p><strong style="color:var(--accent4)">Example:</strong> Google Maps, Siri, or Netflix recommendation algorithms.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card" data-section="6" onclick="syncSection(6)">
+      <div class="card-header">
+        <div class="section-num">7</div>
+        <span class="card-title">Strong AI (AGI)</span>
+        <button class="speak-btn" onclick="speak(event,'strong-ai')">🔊</button>
+      </div>
+      <div class="card-body">
+        <div id="strong-ai" class="en-text">
+          <p class="mb-2">Strong AI (Artificial General Intelligence - AGI): This is a <span class="highlight-key">hypothetical</span> form of AI that possesses <span class="highlight-term" data-def="Human-level intelligence = capable of performing ANY cognitive task a human can perform">human-level intelligence</span>. It would have the ability to understand, learn, and apply knowledge to any <span class="word-hover" data-ipa="/ˌɪntəˈlɛktʃʊəl/" data-ar="عقلي / فكري">intellectual</span> task that a human being can do.</p>
+          <p>It would possess <span class="highlight-term" data-def="Consciousness = subjective awareness of oneself and one's surroundings">consciousness</span>, <span class="word-hover" data-ipa="/ˌself əˈweənəs/" data-ar="الوعي الذاتي">self-awareness</span>, and the ability to solve problems in any domain.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card" data-section="7" onclick="syncSection(7)">
+      <div class="card-header">
+        <div class="section-num">8</div>
+        <span class="card-title">Symbolic AI (Classic / GOFAI)</span>
+        <button class="speak-btn" onclick="speak(event,'symbolic-ai')">🔊</button>
+      </div>
+      <div class="card-body">
+        <div id="symbolic-ai" class="en-text">
+          <p class="mb-2">Often called "<span class="highlight-key">Good Old-Fashioned AI</span>" (<span class="highlight-term" data-def="GOFAI = the original AI approach using logic and rules, dominant from 1950s–1980s">GOFAI</span>), it is based on <span class="word-hover" data-ipa="/fɔːm(ə)l ˈlɒdʒɪk/" data-ar="المنطق الرسمي">formal logic</span> and explicit rules programmed by humans.</p>
+          <p class="mb-2">It uses "<span class="highlight-key">If-Then</span>" statements to manipulate symbols and concepts. It follows a <span class="highlight-term" data-def="Top-down = starts from rules defined by experts, then applies them to data">top-down approach</span>.</p>
+          <p class="mb-2">It is "<span class="word-hover" data-ipa="/ɪkˈspleɪnəbl/" data-ar="قابل للتفسير">explainable</span>"—you can easily trace why the AI made a specific decision.</p>
+          <p><strong style="color:var(--accent4)">Example:</strong> Expert systems used in medical diagnosis or early chess engines.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card" data-section="8" onclick="syncSection(8)">
+      <div class="card-header">
+        <div class="section-num">9</div>
+        <span class="card-title">Connectionist AI (Neural Networks)</span>
+        <button class="speak-btn" onclick="speak(event,'connectionist-ai')">🔊</button>
+      </div>
+      <div class="card-body">
+        <div id="connectionist-ai" class="en-text">
+          <p class="mb-2">This is the <span class="highlight-key">dominant approach today</span>, inspired by the structure of the human brain. Instead of following rigid rules, it <span class="highlight-key">learns from massive amounts of data</span>.</p>
+          <p class="mb-2">It uses <span class="highlight-term" data-def="Artificial neural networks = layers of connected nodes that process information, inspired by brain neurons">artificial neural networks</span> (<span class="highlight-key">Deep Learning</span>) to recognize patterns.</p>
+          <p class="mb-2">It excels at processing "<span class="highlight-term" data-def="Unstructured data = data without a predefined format: images, audio, natural language text">unstructured</span>" data like images, audio, and natural language.</p>
+          <p><strong style="color:var(--accent4)">Example:</strong> Large Language Models (LLMs) like Gemini, Llama, and image generators.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 04: Fields -->
+    <div class="sec-divider"><hr><span class="sec-label">04 · Fields of AI</span><hr></div>
+
+    <div class="section-card" data-section="9" onclick="syncSection(9)">
+      <div class="card-header">
+        <div class="section-num">10</div>
+        <span class="card-title">Fields of AI</span>
+        <button class="speak-btn" onclick="speak(event,'fields-text')">🔊</button>
+      </div>
+      <div class="card-body">
+        <p id="fields-text" class="en-text mb-2">The main fields of <span class="highlight-term" data-def="Artificial Intelligence = computer science field creating intelligent machines">artificial intelligence</span> include <span class="highlight-key">machine learning</span>, <span class="highlight-key">natural language processing</span>, <span class="highlight-key">computer vision</span>, and <span class="highlight-key">robotics</span>, each with specific advancements.</p>
+      </div>
+    </div>
+
+    <div class="section-card" data-section="10" onclick="syncSection(10)">
+      <div class="card-header">
+        <div class="section-num">11</div>
+        <span class="card-title">Machine Learning</span>
+        <button class="speak-btn" onclick="speak(event,'ml-text')">🔊</button>
+      </div>
+      <div class="card-body">
+        <div id="ml-text" class="en-text">
+          <p class="mb-2"><span class="highlight-key">Machine learning</span> enables systems to learn from data to predict or detect <span class="word-hover" data-ipa="/ˈænəmɛlɪz/" data-ar="شذوذات / حالات غير عادية">anomalies</span> by analyzing large volumes of data to drive innovation.</p>
+          <ul style="padding-right:0;padding-left:1.2rem;font-size:0.88rem;line-height:1.8;color:var(--text2);">
+            <li><strong style="color:var(--accent2)">Data (Input)</strong>: This is the fuel. The more examples provided to the machine, the more accurate it is likely to become. (Quality, quantity, and diversity)</li>
+            <li><strong style="color:var(--accent2)">The Algorithm</strong>: This is the mathematical structure or the set of rules that the machine uses to analyze the data.</li>
+            <li><strong style="color:var(--accent2)">The Model (Output)</strong>: This is the result of the training. Once "trained," the model can process new data it has never seen before.</li>
+          </ul>
+        </div>
+        <div style="margin-top:1rem;font-size:0.82rem;color:var(--text3);">
+          <strong style="color:var(--accent4)">Examples:</strong> Spam filters (Supervised Learning) • Netflix/Spotify Recommendations (Unsupervised) • Facial recognition (Deep Learning)
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card" data-section="11" onclick="syncSection(11)">
+      <div class="card-header">
+        <div class="section-num">12</div>
+        <span class="card-title">Natural Language Processing (NLP)</span>
+        <button class="speak-btn" onclick="speak(event,'nlp-text')">🔊</button>
+      </div>
+      <div class="card-body">
+        <p id="nlp-text" class="en-text mb-2">It encompasses all the techniques and approaches that enable machines to <span class="highlight-key">understand</span>, <span class="highlight-key">interpret</span>, and <span class="highlight-key">generate language</span> in a way similar to humans.</p>
+        <table class="ai-table">
+          <tr><th>NLP Task</th><th>Example</th></tr>
+          <tr><td><span class="highlight-term" data-def="Splitting text into individual words or sentences">Tokenization</span></td><td style="font-size:0.78rem;font-family:monospace;">"I love ML" → ["I","love","ML"]</td></tr>
+          <tr><td><span class="highlight-term" data-def="Labeling each word by its grammatical role: noun, verb, adjective...">Part-of-Speech tagging</span></td><td style="font-size:0.78rem;">cat→NOUN, sleeps→VERB</td></tr>
+          <tr><td><span class="highlight-term" data-def="Identifying names of people, organizations, locations, dates in text">Named Entity Recognition</span></td><td style="font-size:0.78rem;">Apple→ORG, Steve Jobs→PERSON</td></tr>
+          <tr><td><span class="highlight-term" data-def="Categorizing text into predefined groups: spam/not-spam, topic categories">Text Classification</span></td><td style="font-size:0.78rem;">Email → Promotions/Social/Inbox</td></tr>
+          <tr><td><span class="highlight-term" data-def="Detecting emotional tone: positive, negative, or neutral">Sentiment Analysis</span></td><td style="font-size:0.78rem;">"I love this!" → Positive</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="section-card" data-section="12" onclick="syncSection(12)">
+      <div class="card-header">
+        <div class="section-num">13</div>
+        <span class="card-title">Computer Vision</span>
+        <button class="speak-btn" onclick="speak(event,'cv-text')">🔊</button>
+      </div>
+      <div class="card-body">
+        <p id="cv-text" class="en-text mb-2"><span class="highlight-key">Computer vision</span> analyzes images for <span class="word-hover" data-ipa="/ˈɒbdʒɪkt ˌrɛkəɡˈnɪʃ(ə)n/" data-ar="التعرف على الأشياء">object recognition</span>, <span class="word-hover" data-ipa="/dɪˈtɛkʃ(ə)n/" data-ar="الكشف / الاكتشاف">detection</span>, and <span class="word-hover" data-ipa="/ˌsɛɡmɛnˈteɪʃ(ə)n/" data-ar="التقسيم">segmentation</span>.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.5rem;">
+          <span class="vocab-chip"><span class="vocab-en">01</span><span class="vocab-ar">Image Classification</span></span>
+          <span class="vocab-chip"><span class="vocab-en">02</span><span class="vocab-ar">Object Detection</span></span>
+          <span class="vocab-chip"><span class="vocab-en">03</span><span class="vocab-ar">Image Segmentation</span></span>
+          <span class="vocab-chip"><span class="vocab-en">04</span><span class="vocab-ar">Face Recognition</span></span>
+          <span class="vocab-chip"><span class="vocab-en">05</span><span class="vocab-ar">Edge Detection</span></span>
+          <span class="vocab-chip"><span class="vocab-en">06</span><span class="vocab-ar">Image Restoration</span></span>
+          <span class="vocab-chip"><span class="vocab-en">07</span><span class="vocab-ar">Scene Reconstruction</span></span>
+          <span class="vocab-chip"><span class="vocab-en">08</span><span class="vocab-ar">Video Motion Analysis</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card" data-section="13" onclick="syncSection(13)">
+      <div class="card-header">
+        <div class="section-num">14</div>
+        <span class="card-title">Robotics</span>
+        <button class="speak-btn" onclick="speak(event,'robotics-text')">🔊</button>
+      </div>
+      <div class="card-body">
+        <p id="robotics-text" class="en-text mb-2">Robotics is an <span class="highlight-term" data-def="Interdisciplinary = combining multiple fields of study together">interdisciplinary</span> field focused on designing, building, and operating robots. These programmable machines can perform tasks <span class="word-hover" data-ipa="/ˌɔːtəˈnɒməslɪ/" data-ar="بشكل مستقل / ذاتي">autonomously</span> or semi-autonomously, combining engineering, computer science, and artificial intelligence to enhance <span class="word-hover" data-ipa="/ˌɔːtəˈmeɪʃ(ə)n/" data-ar="الأتمتة / الميكنة">automation</span> and efficiency across various industries.</p>
+        <p class="en-text mb-2">AI in robotics integrates <span class="highlight-key">machine learning</span> for continuous task improvement, <span class="highlight-key">AI vision</span> for detecting novel objects, and <span class="highlight-key">conversational AI</span> for interaction.</p>
+        <p class="en-text" style="font-size:0.83rem;color:var(--text3);">Types: Service Robots • Industrial Robots • Medical Robots • Humanoid Robots • Space Robots • Nano Robots • Military Robots</p>
+      </div>
+    </div>
+
+    <!-- Section 05: Applications -->
+    <div class="sec-divider"><hr><span class="sec-label">05 · Real-World Applications</span><hr></div>
+
+    <div class="section-card" data-section="14" onclick="syncSection(14)">
+      <div class="card-header">
+        <div class="section-num">15</div>
+        <span class="card-title">AI in Everyday Life</span>
+        <button class="speak-btn" onclick="speak(event,'everyday-text')">🔊</button>
+      </div>
+      <div class="card-body">
+        <div id="everyday-text" class="en-text">
+          <p class="mb-2">Concrete examples of AI in everyday life:</p>
+          <ul style="padding-left:1.2rem;font-size:0.88rem;line-height:1.9;color:var(--text2);">
+            <li>Weather forecasting tools, such as <span class="highlight-name">MétéoMédia</span>;</li>
+            <li>Navigation and travel optimization apps, such as <span class="highlight-name">Waze</span> and <span class="highlight-name">Google Maps</span>;</li>
+            <li>Social media networks, such as <span class="highlight-name">WhatsApp</span>, <span class="highlight-name">Facebook</span>, <span class="highlight-name">Instagram</span>, and <span class="highlight-name">TikTok</span>;</li>
+            <li>Online shopping platforms, such as <span class="highlight-name">Amazon</span> and <span class="highlight-name">Alibaba</span>;</li>
+            <li>Entertainment platforms, such as <span class="highlight-name">YouTube</span>, <span class="highlight-name">Netflix</span>, and <span class="highlight-name">Spotify</span>;</li>
+            <li>Text and image generation tools, such as <span class="highlight-name">ChatGPT</span>, <span class="highlight-name">Copilot</span>, or <span class="highlight-name">Gemini</span>;</li>
+            <li>And numerous other applications used for both personal and professional purposes.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card" data-section="15" onclick="syncSection(15)">
+      <div class="card-header">
+        <div class="section-num">16</div>
+        <span class="card-title">AI Uses: Health, Education, Transport, Industry</span>
+        <button class="speak-btn" onclick="speak(event,'uses-text')">🔊</button>
+      </div>
+      <div class="card-body">
+        <div id="uses-text">
+          <table class="ai-table">
+            <tr><th>Sector</th><th>AI Applications</th></tr>
+            <tr><td style="color:var(--accent5)">🏥 Health</td><td>Assisted medical diagnoses • Personalized treatments • Monitoring patients • Medical Imaging • Tumor detection in X-rays • Disease prediction</td></tr>
+            <tr><td style="color:var(--accent3)">🎓 Education</td><td>Intelligent Tutoring • Personalized Learning Paths • Virtual chatbots • Automated Assessment • Adaptive Platforms • Gamification</td></tr>
+            <tr><td style="color:var(--accent)">🚗 Transport</td><td>Route optimization • Autonomous vehicles • Real-time traffic management • Predictive maintenance • Tesla Autopilot</td></tr>
+            <tr><td style="color:var(--accent4)">🏭 Industry</td><td>Industrial robots • Production line optimization • R&D optimization • Predictive maintenance • Quality control automation</td></tr>
+          </table>
+          <p class="en-text" style="margin-top:1rem;">Artificial Intelligence (AI) has evolved rapidly, becoming increasingly <span class="word-hover" data-ipa="/ˌsɒfɪsˈtɪkeɪtɪd/" data-ar="متطورة / معقدة">sophisticated</span> and capable of solving complex problems across diverse <span class="word-hover" data-ipa="/ˈsɛktəz/" data-ar="قطاعات">sectors</span> such as industry, transport, education, and healthcare.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Story section -->
+    <div class="sec-divider"><hr><span class="sec-label">📚 Story Memory</span><hr></div>
+
+    <div class="story-section" style="margin-bottom:1rem;">
+      <div class="story-header">
+        <span class="story-icon">📖</span>
+        <span class="story-title">Story-Based Memory Summary</span>
+      </div>
+      <div class="story-body">
+        <p class="story-text">
+          It was <span class="story-word">1956</span>, in a small university in Dartmouth. A scientist named
+          <span class="story-highlight">Alan</span> asked a bold question: <em>"Can machines think?"</em> He called his idea
+          <span class="story-word">Artificial Intelligence</span> — machines that could <span class="story-highlight">simulate human intelligence</span>.
+        </p>
+        <br>
+        <p class="story-text">
+          At first, machines were like <span class="story-highlight">Symbolic robots</span> — they followed strict <span class="story-word">If-Then rules</span>,
+          like a cook following a recipe. This was called <span class="story-highlight">GOFAI</span>. Then in the <span class="story-word">1980s</span>,
+          scientists discovered something amazing: what if machines could <span class="story-highlight">learn from data</span>, just like a child learns to walk?
+          They called it <span class="story-word">Machine Learning</span>.
+        </p>
+        <br>
+        <p class="story-text">
+          The machine grew smarter. In <span class="story-word">1997</span>, <span class="story-highlight">Deep Blue</span> beat the chess world champion.
+          In <span class="story-word">2022</span>, <span class="story-highlight">ChatGPT</span> arrived and everyone could talk to a machine that understood language
+          — powered by <span class="story-word">NLP</span>. Meanwhile, machines gained <span class="story-highlight">vision</span> through
+          <span class="story-word">Computer Vision</span>, and bodies through <span class="story-highlight">Robotics</span>.
+        </p>
+        <br>
+        <p class="story-text" style="border-top:1px solid rgba(52,211,153,0.2);padding-top:1rem;margin-top:0.5rem;">
+          <strong style="color:var(--accent3)">🧠 Exam Memory Key:</strong>
+          AI = machines simulating intelligence → Types: <strong>Narrow</strong> (today's AI), <strong>AGI</strong> (hypothetical),
+          <strong>Symbolic</strong> (rules), <strong>Connectionist</strong> (neural networks/learning) →
+          Fields: <strong>ML + NLP + CV + Robotics</strong> → Uses: Health, Education, Transport, Industry.
+        </p>
+      </div>
+    </div>
+
+  </div><!-- end panel-left -->
+
+  <!-- RIGHT PANEL: Arabic explanations -->
+  <div class="panel-right" id="panel-right">
+
+    <div class="arabic-card" data-ar="0" style="--delay:0.1s">
+      <div class="arabic-header">
+        <span class="arabic-title">الذكاء الطبيعي — الشرح والترجمة</span>
+        <div style="width:24px;height:24px;border-radius:50%;background:rgba(167,139,250,0.2);display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:var(--accent2);">1</div>
+      </div>
+      <div class="arabic-body">
+        <p class="ar-translation">
+          "الذكاء الطبيعي يشير إلى القدرات المعرفية الفطرية للكائنات الحية، وبخاصة الإنسان، وتشمل: التفكير المنطقي، والتعلم، والتكيف، وحل المشكلات — من خلال العمليات البيولوجية كالدماغ."
+        </p>
+        <div class="ar-section">
+          <div class="ar-section-title">📌 KEY VOCABULARY</div>
+          <div class="flex-row">
+            <span class="vocab-chip"><span class="vocab-en">innate</span><span class="vocab-ar">فطري / طبيعي</span></span>
+            <span class="vocab-chip"><span class="vocab-en">cognitive</span><span class="vocab-ar">معرفي / إدراكي</span></span>
+            <span class="vocab-chip"><span class="vocab-en">reasoning</span><span class="vocab-ar">التفكير المنطقي</span></span>
+            <span class="vocab-chip"><span class="vocab-en">adaptation</span><span class="vocab-ar">التكيف</span></span>
+            <span class="vocab-chip"><span class="vocab-en">biological</span><span class="vocab-ar">بيولوجي / حيوي</span></span>
+          </div>
+        </div>
+        <div class="ar-section">
+          <div class="ar-section-title">💡 ACADEMIC NOTE</div>
+          <p class="ar-content">الذكاء الطبيعي هو الأساس الذي استوحى منه العلماء فكرة الذكاء الاصطناعي. Howard Gardner صنّف 8 أنواع من الذكاء البشري: اللغوي، الموسيقي، المنطقي-الرياضي، المكاني، الجسدي-الحركي، الاجتماعي، الداخلي، والطبيعي.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="arabic-card" data-ar="1">
+      <div class="arabic-header">
+        <span class="arabic-title">تعريف الذكاء الاصطناعي</span>
+        <div style="width:24px;height:24px;border-radius:50%;background:rgba(167,139,250,0.2);display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:var(--accent2);">2</div>
+      </div>
+      <div class="arabic-body">
+        <p class="ar-translation">"الذكاء الاصطناعي هو محاكاة الآلات للذكاء البشري."</p>
+        <div class="ar-section">
+          <div class="ar-section-title">🔑 SIMPLE MEANING</div>
+          <p class="ar-content">الآلات (كالحاسوب) تُحاكي = تُقلّد = تُمثّل ما يفعله عقل الإنسان. هي لا تملك ذكاءً حقيقياً، لكنها مُدرّبة لتتصرف كأنها تملكه.</p>
+        </div>
+        <div class="ar-section">
+          <div class="ar-section-title">📌 KEY VOCABULARY</div>
+          <div class="flex-row">
+            <span class="vocab-chip"><span class="vocab-en">simulating</span><span class="vocab-ar">محاكاة / تقليد</span></span>
+            <span class="vocab-chip"><span class="vocab-en">artificial</span><span class="vocab-ar">اصطناعي / مصنوع</span></span>
+            <span class="vocab-chip"><span class="vocab-en">machines</span><span class="vocab-ar">الآلات / الأجهزة</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arabic-card" data-ar="2">
+      <div class="arabic-header">
+        <span class="arabic-title">تعريف سيدريك فيلاني</span>
+        <div style="width:24px;height:24px;border-radius:50%;background:rgba(167,139,250,0.2);display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:var(--accent2);">3</div>
+      </div>
+      <div class="arabic-body">
+        <p class="ar-translation">"الذكاء الاصطناعي هو أي تكنولوجيا حاسوبية تمكّن من حل مشكلات معقدة كانت تُعتقد حكراً على الذكاء البشري."</p>
+        <div class="ar-section">
+          <div class="ar-section-title">📖 ANALYSIS</div>
+          <p class="ar-content">
+            ▸ <strong style="color:var(--accent)">computer technology</strong> = البرمجيات والخوارزميات التي تعمل على الأجهزة<br>
+            ▸ <strong style="color:var(--accent3)">solving problems</strong> = إنجاز مهام محددة (تحليل بيانات، تنبؤ)<br>
+            ▸ <strong style="color:var(--accent2)">complex problems</strong> = مشكلات تتطلب تحليلاً وإبداعاً (مثل: التشخيص الطبي)<br>
+            ▸ <strong style="color:var(--accent4)">reserved for human intelligence</strong> = قدرات كانت حصراً بشرية: التفكير، التعلم، اتخاذ القرار
+          </p>
+        </div>
+        <div class="ar-section">
+          <div class="ar-section-title">📌 KEY VOCABULARY</div>
+          <div class="flex-row">
+            <span class="vocab-chip"><span class="vocab-en">enables</span><span class="vocab-ar">تمكّن / تتيح</span></span>
+            <span class="vocab-chip"><span class="vocab-en">complex</span><span class="vocab-ar">معقد / متشعب</span></span>
+            <span class="vocab-chip"><span class="vocab-en">reserved</span><span class="vocab-ar">محجوز / مخصص</span></span>
+            <span class="vocab-chip"><span class="vocab-en">outcomes</span><span class="vocab-ar">النتائج / المخرجات</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arabic-card" data-ar="3">
+      <div class="arabic-header">
+        <span class="arabic-title">التاريخ — 1940 إلى 2010</span>
+        <div style="width:24px;height:24px;border-radius:50%;background:rgba(167,139,250,0.2);display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:var(--accent2);">4</div>
+      </div>
+      <div class="arabic-body">
+        <div class="ar-section">
+          <div class="ar-section-title">🕰️ TIMELINE ARABIC</div>
+          <p class="ar-content" style="line-height:2.2;">
+            🧠 <strong>1950</strong> — ألان تورينغ يطرح: "هل تستطيع الآلات التفكير؟" → اختبار تورينغ<br>
+            💡 <strong>1956</strong> — اختراع مصطلح "الذكاء الاصطناعي" في مؤتمر دارتموث<br>
+            💻 <strong>1960-70</strong> — أول برامج ذكاء اصطناعي رمزي: إليزا وشريدلو<br>
+            🤖 <strong>1970-80</strong> — روبوت شيكي: أول روبوت متنقل يستطيع التفكير في أفعاله<br>
+            🧠 <strong>1980s</strong> — ظهور الشبكات العصبية ومفهوم التعلم الآلي<br>
+            ♟️ <strong>1997</strong> — ديب بلو يهزم بطل العالم في الشطرنج كاسباروف<br>
+            🌐 <strong>2000s</strong> — انفجار البيانات الرقمية والإنترنت<br>
+            🚀 <strong>2010s</strong> — نجاح التعلم العميق (الرؤية، التعرف على الكلام، الترجمة)
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="arabic-card" data-ar="4">
+      <div class="arabic-header">
+        <span class="arabic-title">التطور الحديث 2020–2026</span>
+        <div style="width:24px;height:24px;border-radius:50%;background:rgba(167,139,250,0.2);display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:var(--accent2);">5</div>
+      </div>
+      <div class="arabic-body">
+        <p class="ar-content" style="line-height:2.2;">
+          🏁 <strong>2015</strong> — AlphaGo يتفوق على الإنسان في لعبة Go<br>
+          🧬 <strong>2018</strong> — AlphaFold يحل تحدي تركيب البروتين (من DeepMind)<br>
+          ✍️ <strong>2020</strong> — GPT-3: نموذج لغوي يولّد النصوص والكود البرمجي<br>
+          🎨 <strong>2021</strong> — DALL-E: توليد صور من النصوص<br>
+          ➗ <strong>2022</strong> — Minerva تحل مسائل رياضية معقدة + إطلاق ChatGPT<br>
+          🎨 <strong>2023</strong> — GPT-4: ذكاء اصطناعي متعدد الوسائط (نص + صورة)<br>
+          🎥 <strong>2024</strong> — نماذج فيديو واقعية: Sora, Veo, Runway<br>
+          🤖 <strong>2025</strong> — الذكاء الاصطناعي الوكيل (Agentic AI): يؤدي مهام معقدة بشكل مستقل<br>
+          ⚖️ <strong>2026</strong> — قانون الذكاء الاصطناعي الأوروبي + Edge AI المحلي
+        </p>
+        <div class="ar-section" style="margin-top:0.75rem;">
+          <div class="ar-section-title">📌 NEW TERMS</div>
+          <div class="flex-row">
+            <span class="vocab-chip"><span class="vocab-en">multimodal</span><span class="vocab-ar">متعدد الوسائط</span></span>
+            <span class="vocab-chip"><span class="vocab-en">Agentic AI</span><span class="vocab-ar">الذكاء الوكيل</span></span>
+            <span class="vocab-chip"><span class="vocab-en">Edge AI</span><span class="vocab-ar">الذكاء المحلي</span></span>
+            <span class="vocab-chip"><span class="vocab-en">regulation</span><span class="vocab-ar">تنظيم / قانون</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arabic-card" data-ar="5">
+      <div class="arabic-header">
+        <span class="arabic-title">الذكاء الاصطناعي الضيق — Narrow AI</span>
+        <div style="width:24px;height:24px;border-radius:50%;background:rgba(167,139,250,0.2);display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:var(--accent2);">6</div>
+      </div>
+      <div class="arabic-body">
+        <p class="ar-translation">هذا هو الذكاء الاصطناعي الذي نستخدمه اليوم. يُصمَّم ليؤدي مهمة محددة واحدة فقط ولا يتجاوز حدودها.</p>
+        <div class="ar-section">
+          <div class="ar-section-title">💡 EXAMPLES</div>
+          <p class="ar-content">Google Maps (الملاحة) • Siri (الأوامر الصوتية) • خوارزميات Netflix (التوصيات) • أنظمة التعرف على الوجه</p>
+        </div>
+        <div class="ar-section">
+          <div class="ar-section-title">📌 KEY GRAMMAR — "designed and trained"</div>
+          <p class="ar-content">هذا التعبير يستخدم المبني للمجهول: "مُصمَّم ومُدرَّب" — أي أن الإنسان هو من صممه وأي أن عملية التدريب تمت على بيانات. هذا نمط شائع في الكتابة الأكاديمية.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="arabic-card" data-ar="6">
+      <div class="arabic-header">
+        <span class="arabic-title">الذكاء الاصطناعي العام — Strong AI / AGI</span>
+        <div style="width:24px;height:24px;border-radius:50%;background:rgba(167,139,250,0.2);display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:var(--accent2);">7</div>
+      </div>
+      <div class="arabic-body">
+        <p class="ar-translation">الذكاء العام الاصطناعي: نموذج <strong>افتراضي</strong> من الذكاء الاصطناعي يمتلك ذكاءً بمستوى الإنسان — يستطيع الفهم والتعلم وتطبيق المعرفة في أي مجال.</p>
+        <div class="ar-section">
+          <div class="ar-section-title">⚠️ IMPORTANT DISTINCTION</div>
+          <p class="ar-content"><strong style="color:var(--accent4)">hypothetical</strong> = افتراضي / لم يتحقق بعد. AGI لا يوجد حتى الآن! هذه فكرة مستقبلية يتحدث عنها العلماء والفلاسفة فقط.</p>
+        </div>
+        <div class="ar-section">
+          <div class="ar-section-title">📌 KEY VOCABULARY</div>
+          <div class="flex-row">
+            <span class="vocab-chip"><span class="vocab-en">hypothetical</span><span class="vocab-ar">افتراضي</span></span>
+            <span class="vocab-chip"><span class="vocab-en">consciousness</span><span class="vocab-ar">الوعي</span></span>
+            <span class="vocab-chip"><span class="vocab-en">self-awareness</span><span class="vocab-ar">الوعي الذاتي</span></span>
+            <span class="vocab-chip"><span class="vocab-en">domain</span><span class="vocab-ar">مجال / ميدان</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arabic-card" data-ar="7">
+      <div class="arabic-header">
+        <span class="arabic-title">الذكاء الاصطناعي الرمزي — Symbolic AI</span>
+        <div style="width:24px;height:24px;border-radius:50%;background:rgba(167,139,250,0.2);display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:var(--accent2);">8</div>
+      </div>
+      <div class="arabic-body">
+        <p class="ar-translation">غالباً ما يُسمى "GOFAI"، وهو مبني على المنطق الرسمي والقواعد الصريحة التي يبرمجها الإنسان. يتبع نهجاً من الأعلى إلى الأسفل (top-down).</p>
+        <div class="ar-section">
+          <div class="ar-section-title">🔑 KEY CONCEPT: IF-THEN</div>
+          <p class="ar-content">مثال بسيط: إذا كانت درجة الحرارة > 37 → المريض مصاب بحمى. هذا الذكاء يمكن تفسيره — نعرف سبب قراره دائماً.</p>
+        </div>
+        <div class="ar-section">
+          <div class="ar-section-title">📌 KEY VOCABULARY</div>
+          <div class="flex-row">
+            <span class="vocab-chip"><span class="vocab-en">explicit rules</span><span class="vocab-ar">قواعد صريحة</span></span>
+            <span class="vocab-chip"><span class="vocab-en">top-down</span><span class="vocab-ar">من الأعلى للأسفل</span></span>
+            <span class="vocab-chip"><span class="vocab-en">explainable</span><span class="vocab-ar">قابل للتفسير</span></span>
+            <span class="vocab-chip"><span class="vocab-en">trace</span><span class="vocab-ar">تتبع / اقتفاء</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arabic-card" data-ar="8">
+      <div class="arabic-header">
+        <span class="arabic-title">الذكاء الاصطناعي الاتصالي — الشبكات العصبية</span>
+        <div style="width:24px;height:24px;border-radius:50%;background:rgba(167,139,250,0.2);display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:var(--accent2);">9</div>
+      </div>
+      <div class="arabic-body">
+        <p class="ar-translation">هو النهج السائد اليوم، مستوحى من بنية الدماغ البشري. بدلاً من اتباع قواعد صارمة، يتعلم من كميات ضخمة من البيانات.</p>
+        <div class="ar-section">
+          <div class="ar-section-title">🧠 DEEP LEARNING vs SYMBOLIC</div>
+          <p class="ar-content">الرمزي: قواعد يكتبها إنسان → الاتصالي: قواعد يتعلمها من البيانات تلقائياً. ChatGPT, Gemini, Llama كلها أمثلة على الذكاء الاتصالي.</p>
+        </div>
+        <div class="ar-section">
+          <div class="ar-section-title">📌 KEY VOCABULARY</div>
+          <div class="flex-row">
+            <span class="vocab-chip"><span class="vocab-en">dominant</span><span class="vocab-ar">سائد / مهيمن</span></span>
+            <span class="vocab-chip"><span class="vocab-en">rigid rules</span><span class="vocab-ar">قواعد صارمة</span></span>
+            <span class="vocab-chip"><span class="vocab-en">patterns</span><span class="vocab-ar">أنماط / نماذج</span></span>
+            <span class="vocab-chip"><span class="vocab-en">unstructured</span><span class="vocab-ar">غير منظمة</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arabic-card" data-ar="9">
+      <div class="arabic-header">
+        <span class="arabic-title">مجالات الذكاء الاصطناعي</span>
+        <div style="width:24px;height:24px;border-radius:50%;background:rgba(167,139,250,0.2);display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:var(--accent2);">10</div>
+      </div>
+      <div class="arabic-body">
+        <p class="ar-translation">المجالات الرئيسية للذكاء الاصطناعي تشمل: التعلم الآلي، معالجة اللغات الطبيعية، الرؤية الحاسوبية، والروبوتات.</p>
+        <div class="ar-section">
+          <div class="ar-section-title">📌 FIELD NAMES</div>
+          <div class="flex-row">
+            <span class="vocab-chip"><span class="vocab-en">Machine Learning</span><span class="vocab-ar">التعلم الآلي</span></span>
+            <span class="vocab-chip"><span class="vocab-en">NLP</span><span class="vocab-ar">معالجة اللغات الطبيعية</span></span>
+            <span class="vocab-chip"><span class="vocab-en">Computer Vision</span><span class="vocab-ar">الرؤية الحاسوبية</span></span>
+            <span class="vocab-chip"><span class="vocab-en">Robotics</span><span class="vocab-ar">الروبوتات</span></span>
+            <span class="vocab-chip"><span class="vocab-en">Expert Systems</span><span class="vocab-ar">الأنظمة الخبيرة</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arabic-card" data-ar="10">
+      <div class="arabic-header">
+        <span class="arabic-title">التعلم الآلي — Machine Learning</span>
+        <div style="width:24px;height:24px;border-radius:50%;background:rgba(167,139,250,0.2);display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:var(--accent2);">11</div>
+      </div>
+      <div class="arabic-body">
+        <p class="ar-translation">التعلم الآلي يمكّن الأنظمة من التعلم من البيانات للتنبؤ باكتشاف الشذوذات. يعتمد على: البيانات (الوقود) + الخوارزمية (البنية الرياضية) + النموذج (الناتج).</p>
+        <div class="ar-section">
+          <div class="ar-section-title">📊 THREE TYPES</div>
+          <p class="ar-content">
+            ▸ <strong style="color:var(--accent3)">Supervised</strong> = تعلم مُشرَف عليه (بيانات مُعلَّمة) → مرشحات البريد العشوائي<br>
+            ▸ <strong style="color:var(--accent)">Unsupervised</strong> = تعلم غير مُشرَف عليه (بيانات غير مُعلَّمة) → توصيات Netflix<br>
+            ▸ <strong style="color:var(--accent4)">Reinforcement</strong> = تعلم تعزيزي (مكافأة/عقوبة) → ألعاب الفيديو، AlphaGo
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="arabic-card" data-ar="11">
+      <div class="arabic-header">
+        <span class="arabic-title">معالجة اللغات الطبيعية — NLP</span>
+        <div style="width:24px;height:24px;border-radius:50%;background:rgba(167,139,250,0.2);display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:var(--accent2);">12</div>
+      </div>
+      <div class="arabic-body">
+        <p class="ar-translation">تضم كل التقنيات التي تمكّن الآلات من فهم اللغة وتفسيرها وتوليدها بطريقة مشابهة للإنسان.</p>
+        <div class="ar-section">
+          <div class="ar-section-title">🔤 NLP TOOLS IN ARABIC</div>
+          <p class="ar-content">
+            ▸ <strong>Tokenization</strong> = تحليل رمزي: تقسيم النص إلى كلمات أو جمل<br>
+            ▸ <strong>POS Tagging</strong> = وسم أجزاء الكلام: اسم، فعل، ظرف...<br>
+            ▸ <strong>NER</strong> = استخراج الكيانات: أشخاص، أماكن، تواريخ<br>
+            ▸ <strong>Text Classification</strong> = تصنيف النصوص: بريد عشوائي / طبيعي<br>
+            ▸ <strong>Sentiment Analysis</strong> = تحليل المشاعر: إيجابي / سلبي / محايد
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="arabic-card" data-ar="12">
+      <div class="arabic-header">
+        <span class="arabic-title">الرؤية الحاسوبية — Computer Vision</span>
+        <div style="width:24px;height:24px;border-radius:50%;background:rgba(167,139,250,0.2);display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:var(--accent2);">13</div>
+      </div>
+      <div class="arabic-body">
+        <p class="ar-translation">الرؤية الحاسوبية تحلل الصور من أجل التعرف على الأشياء والكشف عنها وتقسيمها.</p>
+        <div class="ar-section">
+          <div class="ar-section-title">👁️ TASKS EXPLAINED</div>
+          <p class="ar-content">
+            ▸ <strong>Image Classification</strong> = تصنيف الصور (صحة رئة / مرض)<br>
+            ▸ <strong>Object Detection</strong> = اكتشاف الأجسام في الصورة (سيارات، أشخاص)<br>
+            ▸ <strong>Segmentation</strong> = تقسيم الصورة لمناطق (دلالي/مثيل/شامل)<br>
+            ▸ <strong>Face Recognition</strong> = التعرف على الوجوه والمشاعر
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="arabic-card" data-ar="13">
+      <div class="arabic-header">
+        <span class="arabic-title">الروبوتات — Robotics</span>
+        <div style="width:24px;height:24px;border-radius:50%;background:rgba(167,139,250,0.2);display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:var(--accent2);">14</div>
+      </div>
+      <div class="arabic-body">
+        <p class="ar-translation">الروبوتات مجال متعدد التخصصات يركز على تصميم وبناء وتشغيل الروبوتات — آلات قابلة للبرمجة تؤدي مهامها باستقلالية أو شبه استقلالية.</p>
+        <div class="ar-section">
+          <div class="ar-section-title">🤖 KEY VOCABULARY</div>
+          <div class="flex-row">
+            <span class="vocab-chip"><span class="vocab-en">interdisciplinary</span><span class="vocab-ar">متعدد التخصصات</span></span>
+            <span class="vocab-chip"><span class="vocab-en">autonomously</span><span class="vocab-ar">باستقلالية</span></span>
+            <span class="vocab-chip"><span class="vocab-en">programmable</span><span class="vocab-ar">قابل للبرمجة</span></span>
+            <span class="vocab-chip"><span class="vocab-en">efficiency</span><span class="vocab-ar">الكفاءة</span></span>
+          </div>
+        </div>
+        <div class="ar-section">
+          <div class="ar-section-title">💡 AI IN ROBOTICS CYCLE</div>
+          <p class="ar-content">الروبوت ← يحس (Sense) ← يدرك (Perceive بالذكاء الاصطناعي) ← يقرر (Decide بتعلم الآلة) ← يتصرف (Act) ← يتعلم من النتيجة</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="arabic-card" data-ar="14">
+      <div class="arabic-header">
+        <span class="arabic-title">الذكاء الاصطناعي في الحياة اليومية</span>
+        <div style="width:24px;height:24px;border-radius:50%;background:rgba(167,139,250,0.2);display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:var(--accent2);">15</div>
+      </div>
+      <div class="arabic-body">
+        <p class="ar-translation">أمثلة ملموسة للذكاء الاصطناعي في الحياة اليومية: تطبيقات الطقس، الملاحة (Waze, Google Maps)، التواصل الاجتماعي، التسوق الإلكتروني، منصات الترفيه، أدوات توليد النصوص والصور.</p>
+        <div class="ar-section">
+          <div class="ar-section-title">🗺️ GOOGLE MAPS AI</div>
+          <p class="ar-content">
+            ▸ <strong>Routes & Traffic</strong>: شبكات GNN + DeepMind تتنبأ بالاختناقات بدقة 97%<br>
+            ▸ <strong>Live View</strong>: رؤية حاسوبية + VPS للتوجيه بالواقع المعزز<br>
+            ▸ <strong>Reviews</strong>: معالجة اللغة الطبيعية NLP لملخص التقييمات<br>
+            ▸ <strong>Immersive View</strong>: NeRF لنموذج ثلاثي الأبعاد للعالم<br>
+            ▸ <strong>Eco Routes</strong>: تعلم آلي تنبؤي لأقل مسار استهلاكاً للوقود
+          </p>
+        </div>
+        <div class="ar-section">
+          <div class="ar-section-title">📱 FACEBOOK AI</div>
+          <p class="ar-content">
+            ▸ <strong>News Feed</strong>: Lattice Model يرتب المحتوى حسب سلوكك<br>
+            ▸ <strong>Meta AI</strong>: Llama 3/4 في المحادثات المباشرة<br>
+            ▸ <strong>Moderation</strong>: Computer Vision + NLP لاكتشاف المحتوى الضار<br>
+            ▸ <strong>Content Creation</strong>: توليد صور وفيديو بالذكاء الاصطناعي
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="arabic-card" data-ar="15">
+      <div class="arabic-header">
+        <span class="arabic-title">استخدامات الذكاء الاصطناعي في القطاعات</span>
+        <div style="width:24px;height:24px;border-radius:50%;background:rgba(167,139,250,0.2);display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:var(--accent2);">16</div>
+      </div>
+      <div class="arabic-body">
+        <p class="ar-content" style="line-height:2.2;">
+          🏥 <strong style="color:var(--accent5)">الصحة</strong>: التشخيص الطبي المساعَد، العلاج الشخصي، مراقبة المرضى، التصوير الطبي، الكشف عن الأورام<br>
+          🎓 <strong style="color:var(--accent3)">التعليم</strong>: التدريس الذكي، مسارات التعلم المخصصة، التقييم الآلي، روبوتات الدردشة<br>
+          🚗 <strong style="color:var(--accent)">النقل</strong>: تحسين المسارات، السيارات ذاتية القيادة، إدارة الحركة، الصيانة التنبؤية<br>
+          🏭 <strong style="color:var(--accent4)">الصناعة</strong>: الروبوتات الصناعية، تحسين خطوط الإنتاج، ضبط الجودة، البحث والتطوير
+        </p>
+        <div class="ar-section">
+          <div class="ar-section-title">📌 FINAL SUMMARY</div>
+          <p class="ar-content">تطور الذكاء الاصطناعي بسرعة وأصبح قادراً على حل مشكلات معقدة في قطاعات متنوعة. المصطلح الأساسي للامتحان: <strong style="color:var(--accent)">sophisticated</strong> = متطور / معقد.</p>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end panel-right -->
+</div><!-- end main-layout -->
+
+<!-- QUIZ SECTION -->
+<div id="quiz-section" style="padding:0 1rem 6rem;">
+  <div class="sec-divider" style="margin:1rem 0;"><hr><span class="sec-label">🎮 Exam Prediction Challenge</span><hr></div>
+  <div class="quiz-section">
+    <div class="quiz-header">
+      <span class="quiz-title">🎮 Exam Prediction Quiz — Chapter 1</span>
+      <div class="quiz-meta">
+        <span class="xp-badge" id="quiz-xp">+0 XP</span>
+        <span class="timer-display" id="timer">30s</span>
+      </div>
+    </div>
+    <div class="quiz-body" id="quiz-body">
+      <div id="quiz-active">
+        <div class="q-progress">
+          <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text3);">
+            <span id="q-counter">Question 1 / 10</span>
+            <span id="q-type-badge" class="question-type-badge" style="background:rgba(99,120,255,0.15);color:var(--accent);">Definition</span>
+          </div>
+          <div class="q-progress-bar"><div class="q-progress-fill" id="q-progress-fill" style="width:10%"></div></div>
+        </div>
+        <p class="question-text" id="question-text">Loading...</p>
+        <div class="options-grid" id="options-container"></div>
+        <div class="feedback-box" id="feedback-box"></div>
+        <div class="quiz-nav">
+          <span style="font-size:0.82rem;color:var(--text3);">Score: <strong id="score-display" style="color:var(--accent3)">0</strong></span>
+          <button class="nav-btn primary" id="next-btn" onclick="nextQuestion()" style="display:none">Next →</button>
+        </div>
+      </div>
+      <div class="score-summary" id="score-summary">
+        <div class="score-circle">
+          <span class="score-num" id="final-score-num">0</span>
+          <span class="score-label">/ 10</span>
+        </div>
+        <p id="level-result" class="level-badge" style="background:rgba(52,211,153,0.15);color:var(--success);border:1px solid rgba(52,211,153,0.3);">Excellent!</p>
+        <p style="font-size:0.85rem;color:var(--text2);margin:0.5rem 0;">XP Earned: <strong id="earned-xp" style="color:var(--accent4)">+0</strong></p>
+        <button class="btn" style="margin-top:1rem;border-color:var(--accent);color:var(--accent);" onclick="restartQuiz()">🔄 Try Again</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Gamification Bar -->
+<div class="gamification-bar">
+  <div class="game-stat">🏆 Level: <strong id="gam-level">1</strong></div>
+  <div class="xp-bar-outer"><div class="xp-bar-inner" id="xp-bar" style="width:0%"></div></div>
+  <div class="game-stat">⚡ XP: <strong id="gam-xp">0</strong> / 100</div>
+  <div class="game-stat">🔥 Streak: <strong id="gam-streak">0</strong></div>
+  <div class="game-stat">✅ Words: <strong id="gam-words">0</strong></div>
+</div>
+
+<script>
+// Particles
+const pc=document.getElementById('particles');
+for(let i=0;i<40;i++){
+  const s=document.createElement('span');
+  s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;--dur:${6+Math.random()*10}s;--delay:${Math.random()*6}s;opacity:0`;
+  pc.appendChild(s);
+}
+
+// Progress
+window.addEventListener('scroll',()=>{
+  const e=document.documentElement;
+  const prog=(e.scrollTop/(e.scrollHeight-e.clientHeight))*100;
+  document.getElementById('readProgress').style.width=prog+'%';
+});
+
+// Section sync
+let activeSection=-1;
+function syncSection(n){
+  if(activeSection===n)return;
+  activeSection=n;
+  document.querySelectorAll('.section-card').forEach(c=>c.classList.remove('active-card'));
+  document.querySelectorAll('.arabic-card').forEach(c=>c.classList.remove('active-card'));
+  const sc=document.querySelector(`.section-card[data-section="${n}"]`);
+  const ac=document.querySelector(`.arabic-card[data-ar="${n}"]`);
+  if(sc)sc.classList.add('active-card');
+  if(ac){
+    ac.classList.add('active-card');
+    ac.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+  addXP(2);
+  incrementWords();
+}
+
+// TTS
+function speak(e,id){
+  e.stopPropagation();
+  const el=document.getElementById(id);
+  if(!el)return;
+  const txt=el.innerText||el.textContent;
+  const u=new SpeechSynthesisUtterance(txt.replace(/\n/g,' '));
+  u.lang='en-US'; u.rate=0.9;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+  addXP(3);
+}
+
+// Theme
+let darkMode=true;
+function toggleDark(){
+  darkMode=!darkMode;
+  const r=document.documentElement.style;
+  if(!darkMode){
+    r.setProperty('--bg','#f8f9ff');
+    r.setProperty('--bg2','#eef0fb');
+    r.setProperty('--bg3','#e8eaf6');
+    r.setProperty('--card','#ffffff');
+    r.setProperty('--card2','#f0f2ff');
+    r.setProperty('--border','rgba(99,120,255,0.15)');
+    r.setProperty('--text','#1a1f40');
+    r.setProperty('--text2','#444b70');
+    r.setProperty('--text3','#7b84b0');
+    document.getElementById('theme-btn').textContent='🌙 Dark';
+  } else {
+    r.removeProperty('--bg'); r.removeProperty('--bg2'); r.removeProperty('--bg3');
+    r.removeProperty('--card'); r.removeProperty('--card2');
+    r.removeProperty('--border'); r.removeProperty('--text');
+    r.removeProperty('--text2'); r.removeProperty('--text3');
+    document.getElementById('theme-btn').textContent='☀️ Light';
+  }
+}
+
+function scrollToQuiz(){
+  document.getElementById('quiz-section').scrollIntoView({behavior:'smooth'});
+}
+
+// Gamification
+let xp=0, level=1, streak=0, wordsLearned=0;
+function addXP(amount){
+  xp+=amount;
+  if(xp>=100*level){xp=0;level++;showAchievement('🎉 Level '+level+' reached!');}
+  updateGameBar();
+  document.getElementById('xp-count').textContent=xp+(level-1)*100;
+}
+function incrementWords(){
+  wordsLearned++;
+  document.getElementById('words-learned').textContent=wordsLearned;
+  document.getElementById('gam-words').textContent=wordsLearned;
+}
+function updateGameBar(){
+  document.getElementById('gam-level').textContent=level;
+  document.getElementById('gam-xp').textContent=xp;
+  document.getElementById('xp-bar').style.width=(xp)+'%';
+  const levels=['Beginner','Learner','Student','Scholar','Expert'];
+  document.getElementById('level-display').textContent=levels[Math.min(level-1,4)];
+  document.getElementById('quiz-xp').textContent='+'+xp+' XP';
+}
+
+let achievTimer;
+function showAchievement(msg){
+  const a=document.getElementById('achievement');
+  a.textContent=msg; a.classList.add('show');
+  clearTimeout(achievTimer);
+  achievTimer=setTimeout(()=>a.classList.remove('show'),3000);
+}
+
+// Quiz Data
+const quizQuestions=[
+  {type:'Definition',q:'What is the most accurate definition of Artificial Intelligence according to Cédric Villani?',opts:['A computer that replaces humans in the workplace','Any computer technology enabling the solving of complex problems reserved for human intelligence','Software that can speak and hear','A robot that walks and moves like a human','Programs that connect people on the internet'],correct:1,exp:'Correct! Villani defined AI as any computer technology enabling the solving of complex problems thought to be reserved for human intelligence — not just robots or chat programs.'},
+  {type:'Vocabulary',q:'What does "innate" mean in the context of "Natural intelligence refers to the innate cognitive abilities"?',opts:['Learned from school','Acquired through practice','Natural / existing from birth','Developed through technology','Borrowed from animals'],correct:2,exp:'Correct! "Innate" means natural/inborn — abilities we are born with, not learned. It comes from Latin "innatus" meaning "born in".'},
+  {type:'Historical',q:'In which year was the term "Artificial Intelligence" officially coined?',opts:['1950','1953','1956','1960','1945'],correct:2,exp:'Correct! 1956 — at the Dartmouth Conference. This is when John McCarthy first officially used the term "Artificial Intelligence".'},
+  {type:'Types',q:'Which type of AI is used in Google Maps, Siri, and Netflix recommendation systems?',opts:['Strong AI (AGI)','Symbolic AI (GOFAI)','Narrow AI','Connectionist AI only','Quantum AI'],correct:2,exp:'Correct! Narrow AI — also called Weak AI — is designed for one specific task. Every AI system we use today (Google Maps, Siri, Netflix) is Narrow AI.'},
+  {type:'Types',q:'What does "GOFAI" stand for, and what type of AI does it describe?',opts:['General Optimized Framework for AI — it describes AGI','Global Official Framework of AI — it describes ML','Good Old-Fashioned AI — it describes Symbolic AI','Generative Output for Advanced Intelligence — it describes Deep Learning','Graded Output Function for AI — it describes Narrow AI'],correct:2,exp:'Correct! GOFAI = Good Old-Fashioned AI — the nickname for Symbolic AI, which uses explicit If-Then rules and formal logic programmed by humans.'},
+  {type:'Grammar',q:'In the sentence "It is designed and trained to perform a specific task" — which grammatical structure is used?',opts:['Active voice in present simple','Passive voice — the subject receives the action','Future perfect tense','Conditional sentence type 2','Reported speech'],correct:1,exp:'Correct! This is passive voice: "is designed and trained" — we use passive in academic writing when the actor (who designed it) is less important than the result.'},
+  {type:'NLP',q:'In Natural Language Processing, what does "Sentiment Analysis" do?',opts:['It splits text into individual words','It labels each word as noun, verb, or adjective','It detects the emotional tone of text (positive/negative/neutral)','It identifies names of people and places','It translates text between languages'],correct:2,exp:'Correct! Sentiment Analysis detects emotional polarity. "I love this!" → Positive. "I hate this!" → Negative. "The meeting is at 10am" → Neutral.'},
+  {type:'Machine Learning',q:'In Machine Learning, "labeled data" is used for which type of learning?',opts:['Unsupervised Learning','Reinforcement Learning','Symbolic Learning','Supervised Learning','Deep Rule Learning'],correct:3,exp:'Correct! Supervised Learning uses labeled data — meaning each example has a correct answer attached. Unsupervised Learning uses unlabeled data where the machine finds patterns on its own.'},
+  {type:'Fields',q:'Which AI field is used in medical imaging to detect tumors and classify lung diseases (Healthy/Pneumonia/Tuberculosis)?',opts:['Natural Language Processing','Symbolic AI','Robotics','Computer Vision','Sentiment Analysis'],correct:3,exp:'Correct! Computer Vision — specifically Image Classification — is used to analyze medical images (X-rays, MRIs) and classify diseases. This is one of the most impactful real-world applications.'},
+  {type:'Recent',q:'What is "Agentic AI" introduced in 2025?',opts:['AI that creates artistic images from text','A new social media algorithm','AI where autonomous agents perform complex tasks independently and integrate real-time voice and vision','A quantum computing approach to AI','An AI regulation framework by the EU'],correct:2,exp:'Correct! Agentic AI (2025) = autonomous agents that can plan, use tools, remember context, and carry out complex multi-step goals — unlike simple chatbots that only respond to single messages.'}
+];
+
+let currentQ=0, score=0, questionAnswered=false, timerInterval=null, timeLeft=30;
+
+function loadQuestion(n){
+  const q=quizQuestions[n];
+  document.getElementById('q-counter').textContent=`Question ${n+1} / ${quizQuestions.length}`;
+  document.getElementById('q-type-badge').textContent=q.type;
+  document.getElementById('question-text').textContent=q.q;
+  document.getElementById('q-progress-fill').style.width=((n+1)/quizQuestions.length*100)+'%';
+  document.getElementById('feedback-box').className='feedback-box';
+  document.getElementById('feedback-box').textContent='';
+  document.getElementById('next-btn').style.display='none';
+  questionAnswered=false;
+  const opts=document.getElementById('options-container');
+  opts.innerHTML='';
+  const letters=['A','B','C','D','E'];
+  q.opts.forEach((opt,i)=>{
+    const btn=document.createElement('button');
+    btn.className='opt-btn';
+    btn.innerHTML=`<span class="opt-letter">${letters[i]}</span><span>${opt}</span>`;
+    btn.onclick=()=>answerQuestion(i,btn);
+    opts.appendChild(btn);
+  });
+  startTimer();
+}
+
+function startTimer(){
+  clearInterval(timerInterval);
+  timeLeft=30;
+  document.getElementById('timer').textContent=timeLeft+'s';
+  timerInterval=setInterval(()=>{
+    timeLeft--;
+    document.getElementById('timer').textContent=timeLeft+'s';
+    if(timeLeft<=0){clearInterval(timerInterval);autoFail();}
+  },1000);
+}
+
+function autoFail(){
+  if(questionAnswered)return;
+  questionAnswered=true;
+  streak=0;
+  const btns=document.querySelectorAll('.opt-btn');
+  btns.forEach(b=>b.disabled=true);
+  btns[quizQuestions[currentQ].correct].classList.add('correct');
+  showFeedback(false, quizQuestions[currentQ].exp);
+  document.getElementById('next-btn').style.display='inline-block';
+}
+
+function answerQuestion(idx, btn){
+  if(questionAnswered)return;
+  questionAnswered=true;
+  clearInterval(timerInterval);
+  const correct=quizQuestions[currentQ].correct;
+  const btns=document.querySelectorAll('.opt-btn');
+  btns.forEach(b=>b.disabled=true);
+  if(idx===correct){
+    btn.classList.add('correct');
+    score++;
+    streak++;
+    addXP(15);
+    document.getElementById('score-display').textContent=score;
+    if(streak>=3)showAchievement('🔥 '+streak+' streak!');
+    showFeedback(true,'✅ '+ quizQuestions[currentQ].exp);
+  } else {
+    btn.classList.add('wrong');
+    btns[correct].classList.add('correct');
+    streak=0;
+    showFeedback(false,'❌ Wrong. '+quizQuestions[currentQ].exp);
+  }
+  document.getElementById('gam-streak').textContent=streak;
+  document.getElementById('streak-display').textContent='🔥 '+streak+' streak';
+  document.getElementById('next-btn').style.display='inline-block';
+}
+
+function showFeedback(ok,msg){
+  const fb=document.getElementById('feedback-box');
+  fb.className='feedback-box show '+(ok?'correct':'wrong');
+  fb.textContent=msg;
+}
+
+function nextQuestion(){
+  currentQ++;
+  if(currentQ>=quizQuestions.length){showResults();return;}
+  loadQuestion(currentQ);
+}
+
+function showResults(){
+  document.getElementById('quiz-active').style.display='none';
+  const ss=document.getElementById('score-summary');
+  ss.classList.add('show');
+  document.getElementById('final-score-num').textContent=score;
+  const pct=(score/quizQuestions.length)*100;
+  let msg,col;
+  if(pct>=90){msg='🏆 Outstanding! AI Expert!';col='var(--success)';}
+  else if(pct>=70){msg='🎯 Great! Scholar level!';col='var(--accent2)';}
+  else if(pct>=50){msg='📚 Good effort! Keep learning.';col='var(--warning)';}
+  else{msg='💪 Keep studying! You can do it!';col='var(--danger)';}
+  document.getElementById('level-result').textContent=msg;
+  document.getElementById('level-result').style.color=col;
+  const earned=score*15;
+  document.getElementById('earned-xp').textContent='+'+earned;
+  addXP(earned);
+}
+
+function restartQuiz(){
+  currentQ=0; score=0; questionAnswered=false;
+  document.getElementById('score-display').textContent='0';
+  document.getElementById('quiz-active').style.display='block';
+  document.getElementById('score-summary').classList.remove('show');
+  loadQuestion(0);
+}
+
+// Init quiz
+loadQuestion(0);
+updateGameBar();
+</script>
+
+</body>
+</html>
